@@ -4,11 +4,11 @@ import {
   ScrollView,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   I18nManager,
   ViewStyle,
 } from 'react-native';
 import { appPadding } from '../../const/app-font';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 type AppContainerProps = {
   children: React.ReactNode;
@@ -42,7 +42,7 @@ export const AppContainer = ({
       {...(scrollable
         ? {
             contentContainerStyle: [
-              { flexGrow: 1, paddingBottom: 20 },
+              { paddingBottom: 20 },
               contentContainerStyle,
             ],
           }

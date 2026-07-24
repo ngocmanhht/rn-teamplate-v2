@@ -5,11 +5,14 @@ import {
   StyleSheet,
   TextInputProps,
   I18nManager,
-  Pressable,
   Platform,
   ViewStyle,
+  TouchableOpacity,
 } from 'react-native';
 import { AppText } from '../app-text';
+import { LucideEye, LucideEyeOff } from 'lucide-react-native';
+import { appFontSize } from '../../const/app-font';
+import { appColors } from '../../const/app-colors';
 
 type StatusType = 'default' | 'success' | 'warning' | 'error';
 
@@ -21,6 +24,7 @@ type AppTextInputProps = TextInputProps & {
   rightIcon?: React.ReactNode;
   status?: StatusType;
   containerStyle?: ViewStyle;
+  inputWrapperStyle?: ViewStyle;
 };
 
 export const AppTextInput = ({
@@ -33,6 +37,8 @@ export const AppTextInput = ({
   style,
   multiline,
   containerStyle,
+  inputWrapperStyle,
+  editable,
   ...rest
 }: AppTextInputProps) => {
   const [secureText, setSecureText] = useState(secure);
@@ -49,14 +55,26 @@ export const AppTextInput = ({
     <View style={[styles.container, containerStyle]}>
       {!!label && <AppText style={styles.label}>{label}</AppText>}
 
-      <View style={[styles.inputWrapper, { borderColor }]}>
+      <View
+        style={[
+          styles.inputWrapper,
+          { borderColor },
+          inputWrapperStyle,
+          editable === false && { backgroundColor: appColors.cF3F3F4 },
+        ]}
+      >
         {leftIcon && <View style={styles.icon}>{leftIcon}</View>}
         <TextInput
           style={[
             styles.input,
             style,
-            { height: multiline ? height : undefined },
+            {
+              height: multiline ? height : undefined,
+              color: editable === false ? appColors.gray : appColors.black,
+              fontSize: appFontSize.s14,
+            },
           ]}
+          editable={editable}
           placeholderTextColor="#aaa"
           secureTextEntry={secureText}
           multiline={multiline}
@@ -67,9 +85,9 @@ export const AppTextInput = ({
           {...rest}
         />
         {secure && (
-          <Pressable onPress={() => setSecureText(!secureText)}>
-            <AppText>{secureText ? '👁️‍🗨️' : '👁️'}</AppText>
-          </Pressable>
+          <TouchableOpacity onPress={() => setSecureText(!secureText)}>
+            {secureText ? <LucideEyeOff /> : <LucideEye />}
+          </TouchableOpacity>
         )}
         {rightIcon && <View style={styles.icon}>{rightIcon}</View>}
       </View>
@@ -85,8 +103,9 @@ const styles = StyleSheet.create({
   },
   label: {
     marginBottom: 6,
-    fontSize: 14,
+    fontSize: appFontSize.s14,
     color: '#333',
+    fontWeight: 'bold',
   },
   inputWrapper: {
     flexDirection: 'row',
@@ -104,7 +123,7 @@ const styles = StyleSheet.create({
     padding: 0,
   },
   icon: {
-    marginHorizontal: 4,
+    marginRight: 4,
   },
   errorText: {
     marginTop: 4,
